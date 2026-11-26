@@ -1,0 +1,6 @@
+{
+  "name": "गोपाल और मयुरी का मंगल परिणय",
+  "description": "Marwadi wedding invitation website for Gopal and Mayuri.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
