@@ -1819,7 +1819,7 @@
         <div class="hero-arch-wrap">
           <svg class="hero-arch-crest" viewBox="0 0 80 100" aria-hidden="true"><use href="#kal"/></svg>
           <figure class="hero-arch">
-            <img src="/assets/aistudio/WhatsApp_Image_2026-11-26_at_5.36.14_PM_1ebca93a.jpeg" alt="चि. गोपाल एवं चि.सौ.कां. मयुरी का युगल चित्र" referrerpolicy="no-referrer">
+            <img src="./assets/aistudio/WhatsApp_Image_2026-11-26_at_5.36.14_PM_1ebca93a.jpeg" alt="चि. गोपाल एवं चि.सौ.कां. मयुरी का युगल चित्र" referrerpolicy="no-referrer">
             <figcaption class="hero-arch-cap">
               <strong>चि. गोपाल · चि.सौ.कां. मयुरी</strong>
               <span>२९ नवम्बर से ०३ दिसम्बर २०२६ · वाशिम</span>
@@ -2009,7 +2009,7 @@
     <div class="venue-grid">
       <article class="venue-card rv">
         <div class="venue-photo">
-          <img src="/img/lawn.jpg" alt="तिरूपती लॉन, रिसोड रोड, वाशिम का बाहरी दृश्य" loading="lazy" referrerpolicy="no-referrer">
+          <img src="./img/lawn.jpg" alt="तिरूपती लॉन, रिसोड रोड, वाशिम का बाहरी दृश्य" loading="lazy" referrerpolicy="no-referrer">
           <span class="city-label">वाशिम, महाराष्ट्र</span>
         </div>
         <div class="venue-info">
@@ -2053,16 +2053,16 @@
     <div class="orn"><i></i></div>
 
     <div class="shots">
-      <button class="shot rv" data-src="/img/card1.jpg" type="button">
-        <img src="/img/card1.jpg" alt="निमंत्रण पत्रिका का पहला पृष्ठ" loading="lazy" referrerpolicy="no-referrer">
+      <button class="shot rv" data-src="./img/card1.jpg" type="button">
+        <img src="./img/card1.jpg" alt="निमंत्रण पत्रिका का पहला पृष्ठ" loading="lazy" referrerpolicy="no-referrer">
         <span>मंगल परिणय</span>
       </button>
-      <button class="shot rv" data-src="/img/card2.jpg" type="button" style="transition-delay:.1s">
-        <img src="/img/card2.jpg" alt="निमंत्रण पत्रिका का दूसरा पृष्ठ" loading="lazy" referrerpolicy="no-referrer">
+      <button class="shot rv" data-src="./img/card2.jpg" type="button" style="transition-delay:.1s">
+        <img src="./img/card2.jpg" alt="निमंत्रण पत्रिका का दूसरा पृष्ठ" loading="lazy" referrerpolicy="no-referrer">
         <span>शुभ कार्यक्रम</span>
       </button>
-      <button class="shot rv" data-src="/img/card3.jpg" type="button" style="transition-delay:.2s">
-        <img src="/img/card3.jpg" alt="शुभ कार्यक्रम विवरण" loading="lazy" referrerpolicy="no-referrer">
+      <button class="shot rv" data-src="./img/card3.jpg" type="button" style="transition-delay:.2s">
+        <img src="./img/card3.jpg" alt="शुभ कार्यक्रम विवरण" loading="lazy" referrerpolicy="no-referrer">
         <span>कार्यक्रम विवरण</span>
       </button>
     </div>
@@ -2487,5 +2487,25 @@
 })();
 </script>
 <script type="module" src="/src/map.ts"></script>
+<script>
+(function(){
+  setTimeout(function(){
+    var el = document.getElementById('venueMap');
+    if (el && !el.dataset.mapInit && !el.children.length) {
+      var f = document.createElement('iframe');
+      f.title = 'तिरूपती लॉन, रिसोड रोड, वाशिम मानचित्र';
+      f.src = 'https://maps.google.com/maps?q=Tirupati%20Lawn%2C%20Risod%20Road%2C%20Washim%2C%20Maharashtra&hl=hi&z=16&output=embed';
+      f.style.width = '100%';
+      f.style.height = '100%';
+      f.style.border = '0';
+      f.style.display = 'block';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.allowFullscreen = true;
+      el.appendChild(f);
+    }
+  }, 1200);
+})();
+</script>
 </body>
 </html>

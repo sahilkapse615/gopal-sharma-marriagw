@@ -7,7 +7,11 @@ function setupQuotaDefense(): void {
   quotaListenersAttached = true;
 
   (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
-    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    const container = document.getElementById('venueMap');
+    if (container) {
+      showMapFallback(container);
+    }
+    window.dispatchEvent(new CustomEvent('gmp-auth-or-referrer-failed'));
   };
 
   const origError = console.error;
@@ -16,10 +20,25 @@ function setupQuotaDefense(): void {
     const msg = args.map((a) => String(a)).join(' ');
     if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
       window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    } else if (
+      msg.includes('RefererNotAllowedMapError') ||
+      msg.includes('ApiNotActivatedMapError') ||
+      msg.includes('InvalidKeyMapError')
+    ) {
+      const container = document.getElementById('venueMap');
+      if (container) {
+        showMapFallback(container);
+      }
     }
   };
 
-  window.addEventListener('gmp-quota-exceeded', showQuotaBanner);
+  window.addEventListener('gmp-quota-exceeded', () => {
+    showQuotaBanner();
+    const container = document.getElementById('venueMap');
+    if (container && !container.querySelector('iframe')) {
+      showMapFallback(container);
+    }
+  });
 }
 
 function showQuotaBanner(): void {
@@ -67,41 +86,24 @@ function isQuotaError(err: unknown): boolean {
   );
 }
 
-function showMapFallback(container: HTMLElement, message: string): void {
+function showMapFallback(container: HTMLElement): void {
+  if (container.querySelector('iframe[data-venue-embed="1"]')) return;
   container.innerHTML = '';
-  const box = document.createElement('div');
-  box.style.height = '100%';
-  box.style.display = 'flex';
-  box.style.flexDirection = 'column';
-  box.style.alignItems = 'center';
-  box.style.justifyContent = 'center';
-  box.style.gap = '10px';
-  box.style.padding = '20px';
-  box.style.textAlign = 'center';
-  box.style.background = 'linear-gradient(155deg, #fff6f7, #f9e4e8)';
-  box.style.color = '#7d1b34';
 
-  const title = document.createElement('p');
-  title.textContent = 'तिरूपती लॉन, रिसोड रोड, वाशिम';
-  title.style.fontFamily = 'var(--f-display)';
-  title.style.fontSize = '1.2rem';
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('data-venue-embed', '1');
+  iframe.title = 'तिरूपती लॉन, रिसोड रोड, वाशिम मानचित्र';
+  iframe.src =
+    'https://maps.google.com/maps?q=Tirupati%20Lawn%2C%20Risod%20Road%2C%20Washim%2C%20Maharashtra&hl=hi&z=16&output=embed';
+  iframe.style.width = '100%';
+  iframe.style.height = '100%';
+  iframe.style.border = '0';
+  iframe.style.display = 'block';
+  iframe.loading = 'lazy';
+  iframe.referrerPolicy = 'no-referrer-when-downgrade';
+  iframe.allowFullscreen = true;
 
-  const sub = document.createElement('p');
-  sub.textContent = message;
-  sub.style.fontFamily = 'var(--f-ui)';
-  sub.style.fontSize = '0.88rem';
-  sub.style.color = '#6e4754';
-
-  const link = document.createElement('a');
-  link.href =
-    'https://www.google.com/maps/search/?api=1&query=Tirupati+Lawn+Risod+Road+Washim+Maharashtra';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.className = 'btn btn-rose';
-  link.textContent = 'Google Maps में खोलें';
-
-  box.append(title, sub, link);
-  container.append(box);
+  container.append(iframe);
 }
 
 setupQuotaDefense();
@@ -109,10 +111,11 @@ setupQuotaDefense();
 async function initVenueMap(): Promise<void> {
   const container = document.getElementById('venueMap');
   if (!container) return;
+  container.dataset.mapInit = '1';
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
-    showMapFallback(container, 'मानचित्र देखने के लिए नीचे बटन दबाएँ');
+    showMapFallback(container);
     return;
   }
 
@@ -148,7 +151,7 @@ async function initVenueMap(): Promise<void> {
     }
 
     if (!place?.location) {
-      showMapFallback(container, 'स्थान लोड नहीं हो सका — कृपया सीधे Google Maps खोलें');
+      showMapFallback(container);
       return;
     }
 
@@ -224,7 +227,7 @@ async function initVenueMap(): Promise<void> {
     if (isQuotaError(err)) {
       window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
     }
-    showMapFallback(container, 'नक्शा लोड करने में समस्या आई — सीधे Google Maps में खोलें');
+    showMapFallback(container);
   }
 }
 
